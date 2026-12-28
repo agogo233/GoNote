@@ -9,6 +9,11 @@ import (
 )
 
 // Default values for Cache
+//
+// 注意：DefaultTTL 仅在直接调用 NewCache(capacity, 0) 或 NewNoteService(notesDir)
+// （无参构造，用于测试/内部默认）时生效。生产路径由 config.Cache.TTL 控制
+// （config.yaml 默认 60 秒，见 config.go 的 applyDefaults），两者是分层默认值，
+// 不是重复来源——改动前请确认所有调用点。
 const (
 	DefaultCapacity        = 1000
 	DefaultTTL             = 15 * time.Second

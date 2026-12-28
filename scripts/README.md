@@ -35,28 +35,12 @@ Cleans temporary files and old cache entries.
 0 2 * * * /path/to/gonote/scripts/cleanup.sh
 ```
 
-### `migrate.sh`
-Data migration and project upgrade utility.
-
-**Usage:**
-```bash
-./scripts/migrate.sh
-```
-
-**Purpose:**
-- Migrates data between storage formats
-- Upgrades project structure
-- Handles version transitions
-
-**Note:** Always backup data before running migrations.
-
 ## Directory Structure
 
 ```
 scripts/
 ├── backup.sh              # Backup utility
 ├── cleanup.sh             # Temp/cache cleaner
-├── migrate.sh             # Migration tool
 ├── backups/               # Backup archive storage (created automatically)
 └── data/                  # Example data structure (for reference only)
     ├── cache/
