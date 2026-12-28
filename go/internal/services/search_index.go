@@ -8,7 +8,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"time"
 
 	"gonote/internal/models"
 	"gonote/internal/models/logger"
@@ -30,9 +29,7 @@ type SearchIndex struct {
 	titleMap      map[string]string     // notePath -> title (for title lookup)
 	noteTerms     map[string]map[string]bool // reverse index: notePath -> set of terms (for fast removal, I-10)
 	notesDir      string
-	cache         *Cache
 	noteService   *NoteService   // Shared NoteService for reusing cache
-	searchService *SearchService // SearchService for disk-scan fallback
 
 	// sortedTerms / sortedTitleTerms: 前缀查询的二分加速结构。
 	// 写点用 atomic.Bool 标 dirty，查询入口若 dirty 则持写锁重建一次后转 RLock。
@@ -67,10 +64,8 @@ func NewSearchIndex(notesDir string, noteService *NoteService) *SearchIndex {
 		titleMap:      make(map[string]string),
 		noteTerms:     make(map[string]map[string]bool),
 		notesDir:      notesDir,
-		cache:         NewCache(10000, 15*time.Minute), // Cache index entries for 15 minutes
-		regexCache:    NewCache(regexCacheCapacity, regexCacheTTL),
 		noteService:   noteService,
-		searchService: NewSearchService(notesDir),
+		regexCache:    NewCache(regexCacheCapacity, regexCacheTTL),
 	}
 }
 
@@ -332,11 +327,11 @@ func (si *SearchIndex) RemoveFromIndexByPrefix(prefix string) {
 			toRemove = append(toRemove, notePath)
 		}
 	}
+	// removeNoteFromIndex 内部已置 dirty，这里无需重复标记；
+	// 没有匹配项时更不应触发无谓的 sortedTerms 重建。
 	for _, notePath := range toRemove {
 		si.removeNoteFromIndex(notePath)
 	}
-	si.termsSortedDirty.Store(true)
-	si.titleSortedDirty.Store(true)
 }
 
 // removeNoteFromIndex removes all entries for a note (must hold lock)

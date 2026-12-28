@@ -308,6 +308,7 @@ func setupRoutes(app *fiber.App, cfg *config.Config) (*services.NoteService, *ha
 	systemHandler.RegisterRoutes(app)
 	themeHandler.RegisterRoutes(app)
 	localeHandler.RegisterRoutes(app)
+	authHandler.SetFrontendPath(frontendPath)
 	authHandler.RegisterRoutes(app)
 	app.Get("/share/:token", middleware.EndpointLimiterSimple(60), shareHandler.ViewSharedNote)
 

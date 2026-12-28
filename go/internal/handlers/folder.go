@@ -24,11 +24,6 @@ type FolderHandler struct {
 	searchIndex  *services.SearchIndex
 }
 
-// NewFolderHandler creates a new FolderHandler
-func NewFolderHandler(cfg *config.Config) *FolderHandler {
-	return &FolderHandler{config: cfg}
-}
-
 // NewFolderHandlerWithCache creates a new FolderHandler with cache invalidation
 func NewFolderHandlerWithCache(cfg *config.Config, cacheInv CacheInvalidator) *FolderHandler {
 	return &FolderHandler{config: cfg, cacheInv: cacheInv}

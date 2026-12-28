@@ -23,10 +23,6 @@ type NoteHandler struct {
 	shareService *services.ShareService
 }
 
-func NewNoteHandler(service *services.NoteService, cfg *config.Config) *NoteHandler {
-	return &NoteHandler{service: service, config: cfg}
-}
-
 func NewNoteHandlerWithIndex(service *services.NoteService, cfg *config.Config, searchIndex *services.SearchIndex) *NoteHandler {
 	return &NoteHandler{service: service, config: cfg, searchIndex: searchIndex}
 }
@@ -233,21 +229,6 @@ func (h *NoteHandler) Move(c *fiber.Ctx) error {
 		NewPath: req.NewPath,
 		Message: "Note moved successfully",
 	})
-}
-
-// GetAttachmentDir returns the attachment directory for a note
-func (h *NoteHandler) GetAttachmentDir(notePath string) string {
-	return h.service.GetAttachmentDir(notePath)
-}
-
-// SaveUploadedImage saves an uploaded image
-func (h *NoteHandler) SaveUploadedImage(notePath, filename string, data []byte) (string, error) {
-	return h.service.SaveUploadedImage(notePath, filename, data)
-}
-
-// GetNotesDir returns the notes directory
-func (h *NoteHandler) GetNotesDir() string {
-	return h.config.Storage.NotesDir
 }
 
 func (h *NoteHandler) GetAttachments(c *fiber.Ctx) error {

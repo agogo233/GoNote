@@ -24,7 +24,7 @@ func setupFolderApp(t *testing.T) (*fiber.App, *config.Config, string) {
 			NotesDir: tmpDir,
 		},
 	}
-	handler := NewFolderHandler(cfg)
+	handler := NewFolderHandlerWithCache(cfg, nil)
 
 	app := fiber.New()
 	app.Post("/api/folders", handler.Create)

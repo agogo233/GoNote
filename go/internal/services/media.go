@@ -122,12 +122,6 @@ func (s *MediaService) GetMedia(mediaPath string) ([]byte, string, error) {
 	return data, contentType, nil
 }
 
-// UploadMedia saves an uploaded media file
-func (s *MediaService) UploadMedia(notePath, filename string, data []byte) (string, error) {
-	ns := NewNoteService(s.notesDir)
-	return ns.SaveUploadedImage(notePath, filename, data)
-}
-
 // MoveMedia moves a media file to a new location
 func (s *MediaService) MoveMedia(oldPath, newPath string) error {
 	oldFull := filepath.Join(s.notesDir, oldPath)

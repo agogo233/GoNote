@@ -227,17 +227,6 @@ func (h *MediaHandler) Move(c *fiber.Ctx) error {
 	})
 }
 
-// GetNotesDir returns the notes directory
-func (h *MediaHandler) GetNotesDir() string {
-	return h.config.Storage.NotesDir
-}
-
-// GetAttachmentDir returns the attachment directory for a note
-func (h *MediaHandler) GetAttachmentDir(notePath string) string {
-	ns := services.NewNoteService(h.config.Storage.NotesDir)
-	return ns.GetAttachmentDir(notePath)
-}
-
 // ListOrphanedMedia returns a list of orphaned media files
 func (h *MediaHandler) ListOrphanedMedia(c *fiber.Ctx) error {
 	orphanedPaths, err := h.service.FindOrphanedMedia()

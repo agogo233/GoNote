@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -15,12 +16,21 @@ import (
 
 // AuthHandler handles authentication-related requests
 type AuthHandler struct {
-	config *config.Config
+	config       *config.Config
+	frontendPath string
 }
 
 // NewAuthHandler creates a new AuthHandler
 func NewAuthHandler(cfg *config.Config) *AuthHandler {
 	return &AuthHandler{config: cfg}
+}
+
+// SetFrontendPath injects the resolved frontend directory so LoginPage can
+// read login.html from the same path the SPA is served from. 本地开发时该目录
+// 是 ./shared/frontend（main.go 的 resolveStaticPath 已解析），硬编码 "frontend"
+// 只在 Docker（WORKDIR=/app）下碰巧成立。
+func (h *AuthHandler) SetFrontendPath(frontendPath string) {
+	h.frontendPath = frontendPath
 }
 
 // LoginPage renders the login page
@@ -37,8 +47,13 @@ func (h *AuthHandler) LoginPage(c *fiber.Ctx) error {
 		return c.Redirect("/", 303)
 	}
 
-	// Read login.html
-	data, err := os.ReadFile("frontend/login.html")
+	// Read login.html — 优先使用注入的 frontendPath；为兼容未注入的构造路径
+	//（如测试直接 NewAuthHandler），回退到历史硬编码值。
+	loginPath := h.frontendPath
+	if loginPath == "" {
+		loginPath = "frontend"
+	}
+	data, err := os.ReadFile(filepath.Join(loginPath, "login.html"))
 	if err != nil {
 		// Return a simple login page
 		c.Set("Content-Type", "text/html")

@@ -9,7 +9,11 @@ import (
 )
 
 func resolvePathParam(c *fiber.Ctx, notesDir string) (string, bool) {
-	decoded, err := url.PathUnescape(c.Params("*"))
+	// TrimPrefix 与 resolvePathParamTrimmed 保持一致：Fiber 通配参数带前导 "/"，
+	// 去掉后两条解析路径的语义才相同（否则 ValidatePathSecurity 内 Join 会产生
+	// "//path" 形式的中间值，Windows 分隔符行为也不一致）。
+	path := strings.TrimPrefix(c.Params("*"), "/")
+	decoded, err := url.PathUnescape(path)
 	if err != nil {
 		c.Status(400).JSON(fiber.Map{"detail": "Invalid path encoding"})
 		return "", false

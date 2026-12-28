@@ -2,7 +2,6 @@ package services
 
 import (
 	"container/list"
-	"strings"
 	"sync"
 	"time"
 
@@ -149,38 +148,6 @@ func (c *Cache) Delete(key string) {
 
 	c.evictList.Remove(elem)
 	delete(c.items, key)
-}
-
-// DeleteByPrefix removes all items with keys matching the given prefix.
-// This enables fine-grained cache invalidation without clearing the entire cache.
-// Thread-safe for concurrent use.
-func (c *Cache) DeleteByPrefix(prefix string) int {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	deleted := 0
-	for key, elem := range c.items {
-		if strings.HasPrefix(key, prefix) {
-			c.evictList.Remove(elem)
-			delete(c.items, key)
-			deleted++
-		}
-	}
-	return deleted
-}
-
-// HasPrefix checks if any key in the cache starts with the given prefix.
-// Thread-safe for concurrent use.
-func (c *Cache) HasPrefix(prefix string) bool {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-
-	for key := range c.items {
-		if strings.HasPrefix(key, prefix) {
-			return true
-		}
-	}
-	return false
 }
 
 // Clear removes all items from the cache.

@@ -28,7 +28,6 @@ const (
 	cachePrefixNotesList = "notes:list" // Note list cache
 	cachePrefixContent   = "content:"   // Single note content
 	cachePrefixTags      = "tags:"      // Single note tags
-	cachePrefixScan      = "scan:"      // Scan results (legacy, kept for compatibility)
 )
 
 type NoteService struct {
@@ -919,15 +918,6 @@ func (s *NoteService) syncSearchIndex(currentNotes []models.Note) {
 		}
 		return true
 	})
-}
-
-// scanAndUpdate performs the scan and updates the cache
-func (s *NoteService) scanAndUpdate(includeMedia bool) []models.Note {
-	notes, folders := s.doScan(includeMedia)
-
-	cacheKey := fmt.Sprintf("%s:%v", cachePrefixNotesList, includeMedia)
-	s.cache.Set(cacheKey, &scanCacheEntry{Notes: notes, Folders: folders})
-	return notes
 }
 
 // WaitForReady blocks until the first scan completes.

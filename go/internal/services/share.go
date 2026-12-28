@@ -16,12 +16,18 @@ import (
 )
 
 // ShareService handles share token operations
+//
+// 锁的分工：
+//   - mu:      保护"读 tokens → 修改 → saveTokens 持久化"的完整写事务，
+//              防止并发 Create/Revoke 交错丢更新。
+//   - cacheMu: 仅保护 tokens 内存缓存的惰性加载（loadTokens 双重检查锁）。
+//
+// 读路径（GetShareToken 等）只取 cacheMu 并直接读缓存，不落盘。
 type ShareService struct {
 	notesDir string
 	mu       sync.RWMutex
 	cacheMu  sync.RWMutex
 	tokens   map[string]models.ShareToken
-	dirty    bool
 }
 
 // NewShareService creates a new ShareService

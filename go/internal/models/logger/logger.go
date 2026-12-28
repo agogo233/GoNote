@@ -20,20 +20,8 @@ var globalLogger = &appLogger{
 
 func SetEnabled(e bool) { globalLogger.enabled = e }
 
-func SetJSONOutput(j bool) { globalLogger.json = j }
-
 func Enabled() bool {
 	return globalLogger.enabled
-}
-
-func Print(v ...interface{}) {
-	if globalLogger.enabled {
-		if globalLogger.json {
-			writeJSON("INFO", fmt.Sprint(v...))
-		} else {
-			globalLogger.logger.Print(v...)
-		}
-	}
 }
 
 func Println(v ...interface{}) {
@@ -56,19 +44,11 @@ func Printf(format string, v ...interface{}) {
 	}
 }
 
-func Fatal(v ...interface{}) {
-	log.Fatal(v...)
-}
-
 func Fatalf(format string, v ...interface{}) {
 	if globalLogger.json {
 		writeJSON("FATAL", fmt.Sprintf(format, v...))
 	}
 	log.Fatalf(format, v...)
-}
-
-func Fatalln(v ...interface{}) {
-	log.Fatalln(v...)
 }
 
 func PrintError(format string, v ...interface{}) {
@@ -91,8 +71,6 @@ const (
 )
 
 var level = INFO
-
-func SetLevel(l Level) { level = l }
 
 func levelToString(l Level) string {
 	switch l {
@@ -120,7 +98,6 @@ func (l *appLogger) logf(lvl Level, format string, v ...interface{}) {
 	}
 }
 
-func Debugf(format string, v ...interface{})   { globalLogger.logf(DEBUG, format, v...) }
 func Infof(format string, v ...interface{})    { globalLogger.logf(INFO, format, v...) }
 func Warnf(format string, v ...interface{})    { globalLogger.logf(WARN, format, v...) }
 func Errorf(format string, v ...interface{})   { globalLogger.logf(ERROR, format, v...) }

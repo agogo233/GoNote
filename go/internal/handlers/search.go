@@ -16,12 +16,8 @@ type SearchHandler struct {
 	useIndex    bool
 }
 
-// NewSearchHandler creates a new SearchHandler
-func NewSearchHandler(service *services.SearchService, cfg *config.Config) *SearchHandler {
-	return &SearchHandler{service: service, config: cfg, useIndex: false}
-}
-
-// NewSearchHandlerWithIndex creates a new SearchHandler with search index support
+// NewSearchHandlerWithIndex creates a new SearchHandler.
+// 传 nil 的 searchIndex 即纯磁盘扫描 fallback 模式（useIndex=false）。
 func NewSearchHandlerWithIndex(service *services.SearchService, searchIndex *services.SearchIndex, cfg *config.Config) *SearchHandler {
 	return &SearchHandler{
 		service:     service,

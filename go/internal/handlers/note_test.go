@@ -25,7 +25,7 @@ func TestNoteList(t *testing.T) {
 		},
 	}
 	svc := services.NewNoteService(tmpDir)
-	handler := NewNoteHandler(svc, cfg)
+	handler := NewNoteHandlerWithIndex(svc, cfg, nil)
 
 	app := fiber.New()
 	app.Get("/api/notes", handler.List)
@@ -107,7 +107,7 @@ func TestNoteHandler_Get(t *testing.T) {
 		},
 	}
 	svc := services.NewNoteService(tmpDir)
-	handler := NewNoteHandler(svc, cfg)
+	handler := NewNoteHandlerWithIndex(svc, cfg, nil)
 
 	app := fiber.New()
 	app.Get("/api/notes/*", handler.Get)
@@ -154,7 +154,7 @@ func TestNoteHandler_CreateOrUpdate(t *testing.T) {
 		},
 	}
 	svc := services.NewNoteService(tmpDir)
-	handler := NewNoteHandler(svc, cfg)
+	handler := NewNoteHandlerWithIndex(svc, cfg, nil)
 
 	app := fiber.New()
 	app.Put("/api/notes/*", handler.CreateOrUpdate)
@@ -215,7 +215,7 @@ func TestNoteHandler_Delete(t *testing.T) {
 		},
 	}
 	svc := services.NewNoteService(tmpDir)
-	handler := NewNoteHandler(svc, cfg)
+	handler := NewNoteHandlerWithIndex(svc, cfg, nil)
 
 	app := fiber.New()
 	app.Delete("/api/notes/*", handler.Delete)
@@ -250,7 +250,7 @@ func TestNoteHandler_Move(t *testing.T) {
 		},
 	}
 	svc := services.NewNoteService(tmpDir)
-	handler := NewNoteHandler(svc, cfg)
+	handler := NewNoteHandlerWithIndex(svc, cfg, nil)
 
 	app := fiber.New()
 	app.Post("/api/notes/move", handler.Move)
@@ -298,7 +298,7 @@ func TestNoteHandler_SaveNoteNamedMove(t *testing.T) {
 		},
 	}
 	svc := services.NewNoteService(tmpDir)
-	handler := NewNoteHandler(svc, cfg)
+	handler := NewNoteHandlerWithIndex(svc, cfg, nil)
 
 	app := fiber.New()
 	handler.RegisterRoutes(app.Group("/api"))

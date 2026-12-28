@@ -16,7 +16,7 @@ import (
 func TestNewSearchHandler(t *testing.T) {
 	cfg := &config.Config{}
 	searchService := services.NewSearchService("../data")
-	handler := NewSearchHandler(searchService, cfg)
+	handler := NewSearchHandlerWithIndex(searchService, nil, cfg)
 
 	assert.NotNil(t, handler)
 	assert.Equal(t, searchService, handler.service)
@@ -40,7 +40,7 @@ func TestNewSearchHandlerWithIndex(t *testing.T) {
 func TestSearchHandler_Search_EmptyQuery(t *testing.T) {
 	cfg := &config.Config{}
 	searchService := services.NewSearchService("../data")
-	handler := NewSearchHandler(searchService, cfg)
+	handler := NewSearchHandlerWithIndex(searchService, nil, cfg)
 
 	app := fiber.New()
 	app.Get("/api/search", handler.Search)
@@ -60,7 +60,7 @@ func TestSearchHandler_Search_EmptyQuery(t *testing.T) {
 func TestSearchHandler_Search_WithQuery(t *testing.T) {
 	cfg := &config.Config{}
 	searchService := services.NewSearchService("../testdata")
-	handler := NewSearchHandler(searchService, cfg)
+	handler := NewSearchHandlerWithIndex(searchService, nil, cfg)
 
 	app := fiber.New()
 	app.Get("/api/search", handler.Search)
@@ -80,7 +80,7 @@ func TestSearchHandler_Search_WithQuery(t *testing.T) {
 func TestSearchHandler_Search_WithPagination(t *testing.T) {
 	cfg := &config.Config{}
 	searchService := services.NewSearchService("../testdata")
-	handler := NewSearchHandler(searchService, cfg)
+	handler := NewSearchHandlerWithIndex(searchService, nil, cfg)
 
 	app := fiber.New()
 	app.Get("/api/search", handler.Search)
