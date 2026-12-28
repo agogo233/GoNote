@@ -177,7 +177,7 @@ curl.exe -X POST http://localhost:9000/api/notes/my-note.md `
 DELETE /api/notes/{note_path}
 ```
 
-永久删除笔记文件。注意：此操作不可撤销。
+将笔记**软删除**到回收站（`data/notes/.trash/`），不会立即从磁盘移除。可通过 `GET /api/notes/trash` 查看、`POST /api/notes/trash/restore` 恢复。注意：软删除后的文件仍占用磁盘空间，如需彻底清除请手动清理回收站目录。
 
 **参数 (Parameters):**
 
@@ -247,9 +247,69 @@ curl -X POST http://localhost:9000/api/notes/move \
 
 ---
 
+### 6. 列出回收站笔记 / List Trash Notes
+
+```http
+GET /api/notes/trash
+```
+
+列出所有被软删除到回收站（`data/notes/.trash/`）的笔记。
+
+**响应 (Response):**
+
+```json
+{
+  "success": true,
+  "notes": ["my-note.md.1735000000", "old-draft.md.1735000001"]
+}
+```
+
+**使用示例 (Usage Example):**
+
+```bash
+curl http://localhost:9000/api/notes/trash
+```
+
+---
+
+### 7. 恢复回收站笔记 / Restore Trash Note
+
+```http
+POST /api/notes/trash/restore
+Content-Type: application/json
+```
+
+将回收站中的笔记恢复到其原始路径。
+
+**请求体 (Request Body):**
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| trashName | string | 是 | 回收站文件名（来自 `GET /api/notes/trash` 的 `notes` 列表） |
+
+**响应 (Response):**
+
+```json
+{
+  "success": true,
+  "message": "Note restored successfully",
+  "data": { "path": "my-note.md" }
+}
+```
+
+**使用示例 (Usage Example):**
+
+```bash
+curl -X POST http://localhost:9000/api/notes/trash/restore \
+  -H "Content-Type: application/json" \
+  -d '{"trashName": "my-note.md.1735000000"}'
+```
+
+---
+
 ## 🎬 媒体 API / Media API
 
-### 6. 获取媒体文件 / Get Media File
+### 8. 获取媒体文件 / Get Media File
 
 ```http
 GET /api/media/{media_path}
@@ -286,7 +346,7 @@ curl http://localhost:9000/api/media/attachments/image-20240417.png
 
 ---
 
-### 7. 上传媒体文件 / Upload Media File
+### 9. 上传媒体文件 / Upload Media File
 
 ```http
 POST /api/upload-media
@@ -345,7 +405,7 @@ curl.exe -X POST http://localhost:9000/api/upload-media `
 
 ---
 
-### 8. 移动媒体文件 / Move Media File
+### 10. 移动媒体文件 / Move Media File
 
 ```http
 POST /api/media/move
@@ -382,9 +442,61 @@ Content-Type: application/json
 
 ---
 
+### 11. 列出孤立媒体 / List Orphaned Media
+
+```http
+GET /api/media/orphaned
+```
+
+找出未被任何笔记引用的媒体文件（孤儿文件）。
+
+**响应 (Response):**
+
+```json
+{
+  "success": true,
+  "count": 1,
+  "totalSize": 1024,
+  "files": [
+    {
+      "path": "notes/_attachments/orphan.png",
+      "filename": "orphan.png",
+      "size": 1024,
+      "mediaType": "image",
+      "type": "image"
+    }
+  ]
+}
+```
+
+---
+
+### 12. 清理孤立媒体 / Cleanup Orphaned Media
+
+```http
+DELETE /api/media/orphaned
+```
+
+删除所有未被任何笔记引用的媒体文件（不可撤销，请先 `GET /api/media/orphaned` 确认清单）。
+
+**响应 (Response):**
+
+```json
+{
+  "success": true,
+  "message": "Successfully deleted orphaned media files",
+  "deletedCount": 3,
+  "deletedFiles": [
+    "notes/_attachments/orphan.png"
+  ]
+}
+```
+
+---
+
 ## 📁 文件夹 API / Folders API
 
-### 9. 创建文件夹 / Create Folder
+### 13. 创建文件夹 / Create Folder
 
 ```http
 POST /api/folders
@@ -420,7 +532,7 @@ curl -X POST http://localhost:9000/api/folders \
 
 ---
 
-### 10. 删除文件夹 / Delete Folder
+### 14. 删除文件夹 / Delete Folder
 
 ```http
 DELETE /api/folders/{folder_path}
@@ -452,7 +564,7 @@ curl -X DELETE http://localhost:9000/api/folders/archive/old
 
 ---
 
-### 11. 移动文件夹 / Move Folder
+### 15. 移动文件夹 / Move Folder
 
 ```http
 POST /api/folders/move
@@ -483,7 +595,7 @@ Content-Type: application/json
 
 ---
 
-### 12. 重命名文件夹 / Rename Folder
+### 16. 重命名文件夹 / Rename Folder
 
 ```http
 POST /api/folders/rename
@@ -516,7 +628,7 @@ Content-Type: application/json
 
 ## 🔍 搜索 API / Search API
 
-### 13. 搜索笔记 / Search Notes
+### 17. 搜索笔记 / Search Notes
 
 ```http
 GET /api/search?q={query}
@@ -575,9 +687,101 @@ curl "http://localhost:9000/api/search?q=config&page=1&limit=10"
 
 ---
 
+### 18. 获取笔记反向链接 / Get Note Backlinks
+
+```http
+GET /api/backlinks/{note_path}
+```
+
+列出所有链接到指定笔记的其他笔记（反向链接）。
+
+**参数 (Parameters):**
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| note_path | string | 是 | 目标笔记文件路径 |
+
+**响应 (Response):**
+
+```json
+{
+  "success": true,
+  "count": 1,
+  "backlinks": [
+    {
+      "source_path": "other-note.md",
+      "link_texts": ["my-note"],
+      "links": [
+        { "line": 12, "context": "相关上下文文本...", "type": "wikilink" }
+      ]
+    }
+  ]
+}
+```
+
+**使用示例 (Usage Example):**
+
+```bash
+curl http://localhost:9000/api/backlinks/my-note.md
+```
+
+---
+
+### 19. 获取笔记统计 / Get Note Statistics
+
+```http
+GET /api/statistics/{note_path}
+```
+
+计算指定笔记的文本统计信息（字数、段落、标题、任务清单等）。
+
+**参数 (Parameters):**
+
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| note_path | string | 是 | 笔记文件路径 |
+
+**响应 (Response):**
+
+```json
+{
+  "success": true,
+  "message": "ok",
+  "data": {
+    "words": 120,
+    "sentences": 8,
+    "characters": 600,
+    "total_characters": 720,
+    "reading_time_minutes": 1,
+    "lines": 20,
+    "paragraphs": 6,
+    "list_items": 3,
+    "tables": 0,
+    "links": 2,
+    "internal_links": 1,
+    "external_links": 1,
+    "wikilinks": 1,
+    "code_blocks": 1,
+    "inline_code": 4,
+    "headings": { "h1": 1, "h2": 4, "h3": 2 },
+    "tasks": { "total": 2, "completed": 1, "pending": 1 },
+    "images": 1,
+    "blockquotes": 1
+  }
+}
+```
+
+**使用示例 (Usage Example):**
+
+```bash
+curl http://localhost:9000/api/statistics/my-note.md
+```
+
+---
+
 ## 🎨 主题 API / Themes API
 
-### 14. 列出所有主题 / List Themes
+### 20. 列出所有主题 / List Themes
 
 ```http
 GET /api/themes
@@ -607,7 +811,7 @@ GET /api/themes
 
 ---
 
-### 15. 获取主题 CSS / Get Theme CSS
+### 21. 获取主题 CSS / Get Theme CSS
 
 ```http
 GET /api/themes/{theme_id}
@@ -641,7 +845,7 @@ curl http://localhost:9000/api/themes/dark
 
 ## 🔗 知识图谱 API / Graph API
 
-### 16. 获取笔记关系图谱 / Get Note Graph
+### 22. 获取笔记关系图谱 / Get Note Graph
 
 ```http
 GET /api/graph
@@ -689,7 +893,7 @@ GET /api/graph
 
 ## ⚙️ 系统 API / System API
 
-### 17. 获取应用配置 / Get Application Config
+### 23. 获取应用配置 / Get Application Config
 
 ```http
 GET /api/config
@@ -720,7 +924,7 @@ GET /api/config
 
 ---
 
-### 18. 健康检查 / Health Check
+### 24. 健康检查 / Health Check
 
 ```http
 GET /health
@@ -745,27 +949,9 @@ GET /health
 
 ---
 
-### 19. Swagger UI 交互式文档 / Swagger UI Interactive Docs
-
-```http
-GET /api
-```
-
-访问交互式 API 文档（Swagger UI），可以直接在浏览器中测试所有端点。
-
-**访问地址 (URL):**
-
-```
-http://localhost:9000/api
-```
-
-无需认证即可访问（如果认证已启用，需要先登录）。
-
----
-
 ## 🏷️ 标签 API / Tags API
 
-### 20. 列出所有标签 / List All Tags
+### 25. 列出所有标签 / List All Tags
 
 ```http
 GET /api/tags
@@ -789,7 +975,7 @@ GET /api/tags
 
 ---
 
-### 21. 按标签获取笔记 / Get Notes by Tag
+### 26. 按标签获取笔记 / Get Notes by Tag
 
 ```http
 GET /api/tags/{tag_name}
@@ -835,7 +1021,7 @@ curl http://localhost:9000/api/tags/python
 
 ## 📄 模板 API / Templates API
 
-### 22. 列出所有模板 / List Templates
+### 27. 列出所有模板 / List Templates
 
 ```http
 GET /api/templates
@@ -865,7 +1051,7 @@ GET /api/templates
 
 ---
 
-### 23. 获取模板内容 / Get Template Content
+### 28. 获取模板内容 / Get Template Content
 
 ```http
 GET /api/templates/{template_name}
@@ -897,7 +1083,7 @@ curl http://localhost:9000/api/templates/meeting-notes
 
 ---
 
-### 24. 从模板创建笔记 / Create Note from Template
+### 29. 从模板创建笔记 / Create Note from Template
 
 ```http
 POST /api/templates/create-note
@@ -955,7 +1141,7 @@ curl -X POST http://localhost:9000/api/templates/create-note \
 
 ## 🔗 分享 API / Sharing API
 
-### 25. 创建分享链接 / Create Share Link
+### 30. 创建分享链接 / Create Share Link
 
 ```http
 POST /api/share/{note_path}
@@ -1002,7 +1188,7 @@ curl -X POST http://localhost:9000/api/share/public/readme.md \
 
 ---
 
-### 26. 获取分享状态 / Get Share Status
+### 31. 获取分享状态 / Get Share Status
 
 ```http
 GET /api/share/{note_path}
@@ -1038,7 +1224,7 @@ GET /api/share/{note_path}
 
 ---
 
-### 27. 撤销分享 / Revoke Share
+### 32. 撤销分享 / Revoke Share
 
 ```http
 DELETE /api/share/{note_path}
@@ -1069,7 +1255,7 @@ curl -X DELETE http://localhost:9000/api/share/public/readme.md
 
 ---
 
-### 28. 列出已分享笔记 / List Shared Notes
+### 33. 列出已分享笔记 / List Shared Notes
 
 ```http
 GET /api/shared-notes
@@ -1092,7 +1278,7 @@ GET /api/shared-notes
 
 ---
 
-### 29. 查看分享笔记（公开端点）/ View Shared Note (Public Endpoint)
+### 34. 查看分享笔记（公开端点）/ View Shared Note (Public Endpoint)
 
 ```http
 GET /share/{token}
@@ -1170,7 +1356,7 @@ http://localhost:9000/share/aBcDeFgHiJk
 
 ## 💡 使用建议 / Usage Tips
 
-1. **交互式文档**：访问 `/api` 查看 Swagger UI，可直接在浏览器中测试端点
+1. **交互式文档**：本项目不提供 Swagger UI。本文件即为权威 API 参考；完整端点清单可参考本文档各章节与 `go/internal/handlers/` 下的路由注册代码。
 2. **认证**：如果启用了认证，大多数端点需要登录会话 Cookie
 3. **路径规范**：所有路径都应使用正斜杠 `/`，不要以 `/` 开头
 4. **文件扩展名**：笔记文件应使用 `.md` 扩展名
@@ -1181,8 +1367,8 @@ http://localhost:9000/share/aBcDeFgHiJk
 
 ## 🔄 版本兼容性 / Version Compatibility
 
-本 API 文档适用于 GoNote v1.0 及以上版本。向后不兼容的变更会随主要版本更新而发布。
+本 API 文档适用于 GoNote v0.25 及以上版本。向后不兼容的变更会随主要版本更新而发布。
 
-**当前版本 (Current Version):** v1.0
+**当前版本 (Current Version):** v0.25（见 `go/VERSION` 与 `package.json`）
 
 **最后更新 (Last Updated):** 2026-07-08

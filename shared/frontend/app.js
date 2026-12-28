@@ -794,6 +794,7 @@ function noteApp() {
                         case 'rename-folder': this.handleRenameFolderClick(btn, e); break;
                         case 'delete-folder': this.handleDeleteFolderClick(btn, e); break;
                         case 'delete-item': this.handleDeleteItemClick(btn, e); break;
+                        case 'show-more': this.loadMoreFolderNotes(btn.dataset.path); break;
                     }
                 }, true);
                 
@@ -2784,7 +2785,7 @@ function noteApp() {
                     });
                     if (totalNotes > maxNotes) {
                         const remaining = totalNotes - maxNotes;
-                        html += `<div class="px-2 py-1 text-xs" style="color: var(--text-tertiary); cursor: pointer;" onclick="window.__app.loadMoreFolderNotes('${esc(folder.path)}')">${this.t('notes.show_more', {count: remaining})}</div>`;
+                        html += `<div class="px-2 py-1 text-xs" style="color: var(--text-tertiary); cursor: pointer;" data-action="show-more" data-path="${esc(folder.path)}">${this.t('notes.show_more', {count: remaining})}</div>`;
                     }
                 }
                 
